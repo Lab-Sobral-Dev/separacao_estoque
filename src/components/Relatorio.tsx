@@ -56,7 +56,7 @@ export default function Relatorio({ area, dados }: { area: Area; dados: Dados })
             </tr>
             <tr className="border-b-2 border-black uppercase">
               {colunas.map((t) => (
-                <th key={t} className="px-1 py-1 text-left align-bottom">{t}</th>
+                <th key={t} className={`px-1 py-1 align-bottom ${t === 'Quantidade do depósito' ? 'text-right' : 'text-left'}`}>{t}</th>
               ))}
             </tr>
           </thead>

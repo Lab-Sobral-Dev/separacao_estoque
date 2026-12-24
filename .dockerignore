@@ -7,3 +7,4 @@ node_modules
 .superpowers
 image*.png
 docs
+.playwright-mcp
