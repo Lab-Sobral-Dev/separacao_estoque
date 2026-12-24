@@ -20,7 +20,7 @@ export function montarLista(solicitacoes: Linha[], rascunhos: Linha[]): ItemList
   for (const s of solicitacoes) if (!unicas.has(s.SOLIC!)) unicas.set(s.SOLIC!, s);
 
   return [...unicas.values()]
-    .flatMap((s) => {
+    .flatMap((s): ItemLista[] => {
       const base = {
         solic: s.SOLIC!,
         solicNum: s.SOLIC_NUM ?? '',
