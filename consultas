@@ -1,0 +1,112 @@
+separação de estoque material de embalagem
+SELECT
+    T0."ProdName"          AS "Produto",
+    T1."U_AGN_LoteOp"      AS "Lote",
+    T2."Comments"          AS "Observações",
+    T1."ItemCode"          AS "Código Item",
+    T1."Dscription"        AS "Descrição Item",
+    COALESCE(T6."FromWhsCod", T1."FromWhsCod") AS "Depósito",
+    T3."DistNumber"        AS "Lote Sobral",
+    T3."ExpDate"           AS "Data Vencimento",
+    CASE T3."Status"
+        WHEN 0 THEN 'Liberado'
+        WHEN 1 THEN 'Não acessível'
+        WHEN 2 THEN 'Bloqueado'
+    END                    AS "Status Lote",
+    COALESCE(ABS(T9."Quantity"), T6."Quantity") AS "Qtd Transferida",
+    T1."Quantity"          AS "Quantidade OP"
+FROM "OWTQ" T2
+INNER JOIN "WTQ1" T1
+        ON T1."DocEntry" = T2."DocEntry"
+LEFT JOIN "WTQ21" RF
+        ON RF."DocEntry"   = T2."DocEntry"
+       AND RF."RefObjType" = '202'
+LEFT JOIN "OWOR" T0
+        ON T0."DocEntry" = RF."RefDocEntr"
+INNER JOIN "OITM" T10
+        ON T10."ItemCode" = T1."ItemCode"
+LEFT JOIN (
+        SELECT R."DocEntry", R."LineNum", R."BaseEntry", R."BaseLine",
+               R."FromWhsCod", R."Quantity"
+        FROM "WTR1" R
+        INNER JOIN "OWTR" H
+                ON H."DocEntry" = R."DocEntry"
+        WHERE R."BaseType" = 1250000001
+          AND H."CANCELED" = 'N'
+     ) T6
+        ON T6."BaseEntry" = T1."DocEntry"
+       AND T6."BaseLine"  = T1."LineNum"
+LEFT JOIN "OITL" T8
+        ON T8."DocType"  = 67
+       AND T8."DocEntry" = T6."DocEntry"
+       AND T8."DocLine"  = T6."LineNum"
+       AND T8."LocCode"  = T6."FromWhsCod"
+LEFT JOIN "ITL1" T9
+        ON T9."LogEntry" = T8."LogEntry"
+LEFT JOIN "OBTN" T3
+        ON T3."ItemCode"  = T9."ItemCode"
+       AND T3."SysNumber" = T9."SysNumber"
+WHERE T2."DocEntry" = {?DocKey@}
+  AND T1."ItemCode" IS NOT NULL
+  AND (   T6."DocEntry" IS NULL
+       OR T10."ManBtchNum" = 'N'
+       OR T9."Quantity" <> 0 )
+  AND COALESCE(T6."FromWhsCod", T1."FromWhsCod") IN ('01.12', '01.13')
+ORDER BY T1."ItemCode", T3."ExpDate"
+
+separação de estoque materia-prima
+
+SELECT
+    T0."ProdName"          AS "Produto",
+    T1."U_AGN_LoteOp"      AS "Lote",
+    T2."Comments"          AS "Observações",
+    T1."ItemCode"          AS "Código Item",
+    T1."Dscription"        AS "Descrição Item",
+    COALESCE(T6."FromWhsCod", T1."FromWhsCod") AS "Depósito",
+    T3."DistNumber"        AS "Lote Sobral",
+    T3."ExpDate"           AS "Data Vencimento",
+    CASE T3."Status"
+        WHEN 0 THEN 'Liberado'
+        WHEN 1 THEN 'Não acessível'
+        WHEN 2 THEN 'Bloqueado'
+    END                    AS "Status Lote",
+    COALESCE(ABS(T9."Quantity"), T6."Quantity") AS "Qtd Transferida",
+    T1."Quantity"          AS "Quantidade OP"
+FROM "OWTQ" T2
+INNER JOIN "WTQ1" T1
+        ON T1."DocEntry" = T2."DocEntry"
+INNER JOIN "WTQ21" RF
+        ON RF."DocEntry"   = T2."DocEntry"
+       AND RF."RefObjType" = '202'
+INNER JOIN "OWOR" T0
+        ON T0."DocEntry" = RF."RefDocEntr"
+INNER JOIN "OITM" T10
+        ON T10."ItemCode" = T1."ItemCode"
+LEFT JOIN (
+        SELECT R."DocEntry", R."LineNum", R."BaseEntry", R."BaseLine",
+               R."FromWhsCod", R."Quantity"
+        FROM "WTR1" R
+        INNER JOIN "OWTR" H
+                ON H."DocEntry" = R."DocEntry"
+        WHERE R."BaseType" = 1250000001
+          AND H."CANCELED" = 'N'
+     ) T6
+        ON T6."BaseEntry" = T1."DocEntry"
+       AND T6."BaseLine"  = T1."LineNum"
+LEFT JOIN "OITL" T8
+        ON T8."DocType"  = 67
+       AND T8."DocEntry" = T6."DocEntry"
+       AND T8."DocLine"  = T6."LineNum"
+       AND T8."LocCode"  = T6."FromWhsCod"
+LEFT JOIN "ITL1" T9
+        ON T9."LogEntry" = T8."LogEntry"
+LEFT JOIN "OBTN" T3
+        ON T3."ItemCode"  = T9."ItemCode"
+       AND T3."SysNumber" = T9."SysNumber"
+WHERE T2."DocEntry" = {?DocKey@}
+  AND T1."ItemCode" IS NOT NULL
+  AND (   T6."DocEntry" IS NULL
+       OR T10."ManBtchNum" = 'N'
+       OR T9."Quantity" <> 0 )
+  AND COALESCE(T6."FromWhsCod", T1."FromWhsCod") IN ('01.14', '01.15')
+ORDER BY T1."ItemCode", T3."ExpDate"
