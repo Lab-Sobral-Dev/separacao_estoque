@@ -34,3 +34,8 @@ export function numeroHana(valor: string | null | undefined): number | null {
 export function dataCurta(valor: string | null | undefined): string {
   return (valor ?? '').slice(0, 10);
 }
+
+/** Primeiro valor preenchido da coluna: uma linha em branco não apaga as outras. */
+export function primeiroValor(linhas: Linha[], coluna: string): string {
+  return linhas.find((l) => l[coluna])?.[coluna] ?? '';
+}

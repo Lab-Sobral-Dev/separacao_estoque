@@ -35,3 +35,9 @@ test('duas OPs na mesma solicitação não duplicam a linha', () => {
   const r = montarLista([solic('1', '01/09/2026 00:00:00'), solic('1', '01/09/2026 00:00:00', { OP: '999' })], []);
   assert.equal(r.length, 1);
 });
+
+test('linha sem lote da OP não esconde o lote das outras', () => {
+  const data = '01/09/2026 00:00:00';
+  const r = montarLista([solic('1', data, { LOTE_OP: '', PRODUTO: '', OP: '' }), solic('1', data)], []);
+  assert.deepEqual([r[0].loteOp, r[0].produto, r[0].op], ['260364', 'XAROPE', '364']);
+});

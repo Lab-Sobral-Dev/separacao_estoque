@@ -16,12 +16,21 @@ test('falha em uma das consultas: erro, nunca dados parciais', async () => {
   await assert.rejects(carregarRelatorio('1', 'ME', '2', falhaNaSegunda()), /HTTP 500/);
 });
 
-test('sem rascunho não consulta lotes', async () => {
-  const vistas: string[] = [];
-  const r = await carregarRelatorio('1', 'ME', null, async (sql) => {
-    vistas.push(sql);
-    return [];
-  });
-  assert.deepEqual(r, { aviso: 'sem-itens' });
-  assert.equal(vistas.length, 1);
+test('sem rascunho no link, mas já existe um no SAP: avisa em vez de imprimir sem lotes', async () => {
+  const consultar = async (sql: string): Promise<Linha[]> => {
+    if (sql.includes('"ODRF"')) {
+      assert.match(sql, /R\."DocEntry"=1 /);
+      return [{ SOLIC: '1', RASC: '2' }];
+    }
+    return [{ LINHA: '0', ITEM: '1' }];
+  };
+  assert.deepEqual(await carregarRelatorio('1', 'ME', null, consultar), { aviso: 'ha-rascunho' });
+});
+
+test('sem rascunho no SAP: relatório normal, sem consultar lotes', async () => {
+  const consultar = async (sql: string): Promise<Linha[]> => {
+    assert.doesNotMatch(sql, /DRF16/);
+    return sql.includes('"ODRF"') ? [] : [{ LINHA: '0', ITEM: '1' }];
+  };
+  assert.ok('grupos' in (await carregarRelatorio('1', 'ME', null, consultar)));
 });

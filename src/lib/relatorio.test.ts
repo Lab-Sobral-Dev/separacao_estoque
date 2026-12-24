@@ -21,7 +21,7 @@ test('dois lotes dão duas linhas, cada uma com a sua quantidade', () => {
     vencimento: '01/01/2030', qtd: 30, semLote: false,
   });
   assert.equal(ok(r).grupos[0].qtdOp, 100);
-  assert.deepEqual(ok(r).cabecalho, { produto: 'XAROPE', loteOp: '260364', obs: 'OP 364', rascunhoNum: '2646', aguardando: false });
+  assert.deepEqual(ok(r).cabecalho, { produto: 'XAROPE', loteOp: '260364', op: '364', solicNum: '638', obs: 'OP 364', rascunhoNum: '2646', aguardando: false });
 });
 
 test('controlado por lote sem lote, ou fora do rascunho, é destacado', () => {
@@ -52,4 +52,15 @@ test('solicitação sem itens pendentes: aviso, não relatório vazio', () => {
 test('duas OPs vinculadas não duplicam itens nem lotes', () => {
   const r = montarRelatorio([item('0', '1'), item('0', '1', { OP: '999' })], [lote('0', 'A', '100,000000')], '1');
   assert.equal(linhas(r).length, 1);
+});
+
+test('solicitação e OP identificam a folha', () => {
+  const c = ok(montarRelatorio([item('0', '1', { OP: '', PRODUTO: '', LOTE_OP: '' })], [], null)).cabecalho;
+  assert.deepEqual([c.solicNum, c.op, c.loteOp], ['638', '', '']);
+});
+
+test('lote da OP em branco numa linha não apaga o das outras', () => {
+  const r = montarRelatorio([item('0', '1', { LOTE_OP: '', PRODUTO: null, OP: '' }), item('1', '2')], [], null);
+  const c = ok(r).cabecalho;
+  assert.deepEqual([c.loteOp, c.produto, c.op], ['260364', 'XAROPE', '364']);
 });

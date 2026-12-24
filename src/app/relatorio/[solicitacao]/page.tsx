@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const INTEIRO = /^\d{1,9}$/;
 const AVISOS = {
   'sem-itens': 'Esta solicitação não tem mais itens pendentes nesta área.',
+  'ha-rascunho': 'Há um rascunho salvo no SAP para esta solicitação. Volte à lista e imprima a partir dele.',
   'rascunho-indisponivel': 'Este rascunho não está mais disponível (efetivado, excluído ou alterado). Volte à lista.',
 };
 
@@ -30,5 +31,5 @@ export default async function Pagina({ params, searchParams }: Props) {
         <Link href={`/?area=${area}`} className="text-marca-dark underline">Voltar à lista</Link>
       </main>
     );
-  return <Relatorio area={area} dados={relatorio} />;
+  return <Relatorio area={area} dados={relatorio} rascunhoId={rascunho} />;
 }

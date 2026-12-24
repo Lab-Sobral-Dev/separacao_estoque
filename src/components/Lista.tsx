@@ -56,7 +56,7 @@ export default function Lista({ area, itens }: { area: Area; itens: ItemLista[] 
                 <td className="px-3 py-2">{i.solicNum}</td>
                 <td className="px-3 py-2">{i.data}</td>
                 <td className="px-3 py-2">
-                  {i.rascunho ? `${i.rascunho.num} de ${i.rascunho.data}` : <Marca>sem rascunho</Marca>}
+                  {i.rascunho ? `${i.rascunho.num} (interno ${i.rascunho.id}) de ${i.rascunho.data}` : <Marca>sem rascunho</Marca>}
                   {i.variosRascunhos && <Marca>mais de um rascunho</Marca>}
                   {i.rascunho?.aguardando && <Marca>aguardando aprovação</Marca>}
                 </td>

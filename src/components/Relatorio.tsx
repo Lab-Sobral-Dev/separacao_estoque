@@ -13,8 +13,11 @@ const Assinatura = ({ rotulo }: { rotulo: string }) => (
   </div>
 );
 
-export default function Relatorio({ area, dados }: { area: Area; dados: Dados }) {
+type Props = { area: Area; dados: Dados; rascunhoId?: string };
+
+export default function Relatorio({ area, dados, rascunhoId }: Props) {
   const { cabecalho: c, grupos } = dados;
+  const rascunho = c.rascunhoNum ? `${c.rascunhoNum} (interno ${rascunhoId})` : 'sem rascunho';
   const colunas = [
     'Cód. material', 'Descrição', 'Depósito', 'Lote Sobral', 'Status', 'Vencimento', 'Quantidade do depósito',
     area === 'ME' ? 'Quantidade separada' : 'Sub-lote',
@@ -38,7 +41,9 @@ export default function Relatorio({ area, dados }: { area: Area; dados: Dados })
             <div>PRODUTO: {c.produto}</div>
             <div>
               LOTE: {c.loteOp}
-              <span className="ml-6">RASCUNHO: {c.rascunhoNum || 'sem rascunho'}</span>
+              <span className="ml-6">OP: {c.op || '—'}</span>
+              <span className="ml-6">SOLICITAÇÃO: {c.solicNum}</span>
+              <span className="ml-6">RASCUNHO: {rascunho}</span>
               {c.aguardando && <strong className="ml-6">AGUARDANDO APROVAÇÃO</strong>}
             </div>
             <Assinatura rotulo="SEPARADO POR" />
@@ -51,7 +56,7 @@ export default function Relatorio({ area, dados }: { area: Area; dados: Dados })
             {/* Identifica as folhas seguintes, caso se separem. */}
             <tr className="hidden print:table-row">
               <th colSpan={8} className="text-left font-normal">
-                {area} · {c.produto} · Lote {c.loteOp} · Rascunho {c.rascunhoNum || '—'}
+                {area} · Solicitação {c.solicNum} · OP {c.op || '—'} · {c.produto} · Lote {c.loteOp || '—'} · Rascunho {rascunho}
               </th>
             </tr>
             <tr className="border-b-2 border-black uppercase">

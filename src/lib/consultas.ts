@@ -37,12 +37,12 @@ const juntarRascunho = (t: (n: string) => string) =>
  JOIN ${t('OWTQ')} R ON R."DocEntry"=D."BaseEntry"
  JOIN ${t('WTQ1')} L ON L."DocEntry"=D."BaseEntry" AND L."LineNum"=D."BaseLine"`;
 
-export function sqlRascunhos(area: Area, schema: string): string {
+export function sqlRascunhos(area: Area, schema: string, solicitacao?: string): string {
   const { t, pendente } = contexto(area, schema);
   return `SELECT DISTINCT R."DocEntry" AS SOLIC, H."DocEntry" AS RASC, H."DocNum" AS RASC_NUM,
  H."CreateDate" AS DATA, H."WddStatus" AS APROV
  ${juntarRascunho(t)}
- WHERE ${RASCUNHO_VALIDO} AND ${pendente}`;
+ WHERE ${solicitacao === undefined ? '' : `R."DocEntry"=${inteiro(solicitacao)} AND `}${RASCUNHO_VALIDO} AND ${pendente}`;
 }
 
 export function sqlItens(solicitacao: string, area: Area, schema: string): string {

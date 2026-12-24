@@ -1,4 +1,4 @@
-import { dataCurta, numeroHana, type Linha } from './hana.ts';
+import { dataCurta, numeroHana, primeiroValor, type Linha } from './hana.ts';
 
 export type LinhaRelatorio = {
   item: string;
@@ -12,11 +12,19 @@ export type LinhaRelatorio = {
 };
 
 export type Relatorio = {
-  cabecalho: { produto: string; loteOp: string; obs: string; rascunhoNum: string; aguardando: boolean };
+  cabecalho: {
+    produto: string;
+    loteOp: string;
+    op: string;
+    solicNum: string;
+    obs: string;
+    rascunhoNum: string;
+    aguardando: boolean;
+  };
   grupos: { qtdOp: number | null; linhas: LinhaRelatorio[] }[];
 };
 
-export type Aviso = { aviso: 'sem-itens' | 'rascunho-indisponivel' };
+export type Aviso = { aviso: 'sem-itens' | 'rascunho-indisponivel' | 'ha-rascunho' };
 
 const STATUS: Record<string, string> = { '0': 'Liberado', '1': 'Não acessível', '2': 'Bloqueado' };
 
@@ -53,12 +61,13 @@ export function montarRelatorio(itens: Linha[], lotes: Linha[], rascunho: string
     return { qtdOp: numeroHana(i.QTD_OP), linhas };
   });
 
-  const [primeiro] = itens;
   return {
     cabecalho: {
-      produto: primeiro.PRODUTO ?? '',
-      loteOp: primeiro.LOTE_OP ?? '',
-      obs: primeiro.OBS ?? '',
+      produto: primeiroValor(itens, 'PRODUTO'),
+      loteOp: primeiroValor(itens, 'LOTE_OP'),
+      op: primeiroValor(itens, 'OP'),
+      solicNum: primeiroValor(itens, 'SOLIC_NUM'),
+      obs: primeiroValor(itens, 'OBS'),
       rascunhoNum: lotes[0]?.RASC_NUM ?? '',
       aguardando: lotes[0]?.APROV === 'W',
     },

@@ -1,4 +1,4 @@
-import { dataCurta, type Linha } from './hana.ts';
+import { dataCurta, primeiroValor, type Linha } from './hana.ts';
 
 export type ItemLista = {
   solic: string;
@@ -16,18 +16,19 @@ const chave = (data: string) => data.split('/').reverse().join('');
 
 /** Uma linha por rascunho; solicitação sem rascunho aparece uma vez. */
 export function montarLista(solicitacoes: Linha[], rascunhos: Linha[]): ItemLista[] {
-  const unicas = new Map<string, Linha>();
-  for (const s of solicitacoes) if (!unicas.has(s.SOLIC!)) unicas.set(s.SOLIC!, s);
+  const unicas = new Map<string, Linha[]>();
+  for (const s of solicitacoes) unicas.set(s.SOLIC!, [...(unicas.get(s.SOLIC!) ?? []), s]);
 
   return [...unicas.values()]
-    .flatMap((s): ItemLista[] => {
+    .flatMap((linhas): ItemLista[] => {
+      const [s] = linhas;
       const base = {
         solic: s.SOLIC!,
         solicNum: s.SOLIC_NUM ?? '',
         data: dataCurta(s.DATA),
-        op: s.OP ?? '',
-        produto: s.PRODUTO ?? '',
-        loteOp: s.LOTE_OP ?? '',
+        op: primeiroValor(linhas, 'OP'),
+        produto: primeiroValor(linhas, 'PRODUTO'),
+        loteOp: primeiroValor(linhas, 'LOTE_OP'),
       };
       const dela = rascunhos.filter((r) => r.SOLIC === s.SOLIC).sort((a, b) => Number(b.RASC) - Number(a.RASC));
       if (dela.length === 0) return [{ ...base, rascunho: null, variosRascunhos: false }];
