@@ -21,13 +21,13 @@
 4. Quantidade `"10950,000000"` ou vazia: número correto ou em branco, nunca `NaN` (tarefa 2).
 5. Falha em uma das consultas: erro, nunca relatório parcial (tarefa 4).
 
-## Tarefa 1: base do projeto e acesso
+## Task 1: base do projeto e acesso
 **Arquivos:** `package.json`, `tsconfig.json`, `next.config.js`, `tailwind.config.ts`, `postcss.config.js`, `.gitignore`, `.dockerignore`, `.env.example`, `src/app/{layout.tsx,globals.css,api/auth/sso,api/healthz}`, `src/middleware.ts`, `src/lib/acoplamento{,.test}.ts`, `public/logo-sobral.png`
 - [ ] `git init`; copiar do `../CQ - KPIs`, sem Tremor nem React Query. `.gitignore` inclui `.env` e os prints `image*.png`.
 - [ ] Ajustar o teste copiado: produto `separacao-estoque`, cookie `sep_sessao`. Rodar `npm test` e ver falhar; ajustar o código; ver passar.
 - [ ] `npm run build` sem erros. Commit.
 
-## Tarefa 2: cliente HANA e consultas
+## Task 2: cliente HANA e consultas
 **Arquivos:** `src/lib/{hana,consultas}.ts` e testes
 **Produz:** `consultarHana(sql): Promise<Linha[]>`, `numeroHana(v): number|null`, `dataCurta(v): string`, `type Area='ME'|'MP'`, e `sqlSolicitacoes(area, schema)`, `sqlRascunhos(area, schema)`, `sqlItens(solicitacao, area, schema)`, `sqlLotes(solicitacao, rascunho, area, schema)`, todas devolvendo `string`.
 Colunas (apelidos):
@@ -42,7 +42,7 @@ Colunas (apelidos):
   - `sqlItens('1; DROP', ...)` lança erro
 - [ ] Ver falhar, implementar (base: `consulta-rascunho.sql` e `../CQ - KPIs/src/lib/hana.ts`), ver passar. Commit.
 
-## Tarefa 3: montar lista e relatório
+## Task 3: montar lista e relatório
 **Arquivos:** `src/lib/{lista,relatorio}.ts` e testes
 **Produz:** `montarLista(solicitacoes, rascunhos): ItemLista[]` e `montarRelatorio(itens, lotes, rascunho: string|null): Relatorio | {aviso: 'sem-itens'|'rascunho-indisponivel'}`.
 `ItemLista = {solic, solicNum, data, op, produto, loteOp, rascunho: {id, num, data, aguardando}|null, variosRascunhos}`.
@@ -56,7 +56,7 @@ Colunas (apelidos):
   - casos de atenção 1, 2 e 3
 - [ ] Ver falhar, implementar, ver passar. Commit.
 
-## Tarefa 4: telas
+## Task 4: telas
 **Arquivos:** `src/lib/dados{,.test}.ts`, `src/app/page.tsx`, `src/app/error.tsx`, `src/app/relatorio/[solicitacao]/page.tsx`, `src/components/{Lista,Relatorio}.tsx`
 **Produz:** `carregarLista(area, consultar?)` e `carregarRelatorio(solic, area, rascunho, consultar?)`.
 - [ ] Teste: se a segunda consulta falhar, as duas funções rejeitam. Ver falhar, implementar, ver passar.
@@ -64,7 +64,7 @@ Colunas (apelidos):
 - [ ] Relatório (`?area=ME&rascunho=<id>`): cabeçalho, colunas e última coluna ("Quantidade separada" ou "Sub-lote") como em `image.png` e `image copy.png`, número do rascunho, "SEM LOTE" em negrito com borda, A4 retrato, `thead` repetido, data de hoje em `America/Fortaleza`, botão Imprimir.
 - [ ] `error.tsx`: mensagem clara e "Tentar de novo". Commit.
 
-## Tarefa 5: validar e empacotar
+## Task 5: validar e empacotar
 **Arquivos:** `Dockerfile`, `README.md`
 - [ ] `.env` local com as variáveis `HANA_*` copiadas do CQ (não versionado).
 - [ ] Conferir no navegador: solicitação 1690, ME, rascunho 3557 (nº 2646) mostra o item 854, lote 30461/001, quantidade 2.301,00.
