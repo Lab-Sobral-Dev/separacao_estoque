@@ -33,10 +33,10 @@ export async function verificarToken(token: string, segredo: string, agora = Dat
   }
 }
 
-// O prefixo "sessao:" impede que um token do Gestão sirva como cookie.
+// O prefixo impede que um token do Gestão, ou o cookie de outro painel, sirva como sessão.
 export async function assinarSessao(sub: string, segredo: string, agora = Date.now()): Promise<string> {
   const corpo = paraB64(utf8.encode(JSON.stringify({ sub, exp: Math.floor(agora / 1000) + VIDA_SESSAO_S })));
-  const assinatura = await crypto.subtle.sign('HMAC', await chave(segredo), utf8.encode(`sessao:${corpo}`));
+  const assinatura = await crypto.subtle.sign('HMAC', await chave(segredo), utf8.encode(`sessao:${PRODUTO}:${corpo}`));
   return `${corpo}.${paraB64(new Uint8Array(assinatura))}`;
 }
 
@@ -44,7 +44,7 @@ export async function lerSessao(valor: string | undefined, segredo: string, agor
   const [corpo, assinatura, resto] = (valor ?? '').split('.');
   if (!corpo || !assinatura || resto !== undefined) return null;
   try {
-    if (!(await conferir(assinatura, `sessao:${corpo}`, segredo))) return null;
+    if (!(await conferir(assinatura, `sessao:${PRODUTO}:${corpo}`, segredo))) return null;
     const { sub, exp } = lerJson(corpo);
     return typeof sub === 'string' && sub && exp * 1000 > agora ? sub : null;
   } catch {

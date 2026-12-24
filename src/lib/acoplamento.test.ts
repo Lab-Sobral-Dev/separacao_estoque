@@ -63,3 +63,9 @@ test('origens que podem embutir o painel', () => {
 test('cookie próprio, sem colidir com os outros painéis', () => {
   assert.equal(COOKIE, 'sep_sessao');
 });
+
+test('cookie de outro painel com o mesmo segredo não vale aqui', async () => {
+  const corpo = b64({ sub: 'joao', exp: seg + 999 });
+  const deOutro = `${corpo}.${createHmac('sha256', SEGREDO).update(`sessao:${corpo}`).digest('base64url')}`;
+  assert.equal(await lerSessao(deOutro, SEGREDO, AGORA), null);
+});
