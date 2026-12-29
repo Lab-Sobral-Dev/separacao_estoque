@@ -74,6 +74,8 @@ Escolhida pelo solicitante: **A**, porque resolve o problema relatado sem mudar 
 - **Uma linha por rascunho.** Solicitação com dois rascunhos aparece duas vezes. Sem rascunho,
   aparece uma vez, marcada "sem rascunho".
 - Mais recentes primeiro, com busca por OP, lote ou produto.
+- Filtros: com ou sem rascunho e período da data da solicitação (padrão: tudo). 20 linhas por página.
+  Filtros e página continuam ao voltar do relatório (guardados na aba do navegador, por área).
 - A área de um item é definida pelo depósito de origem da **linha da solicitação**, para que um
   rascunho com depósito diferente nunca esconda um item. Um rascunho pertence à aba se preenche
   ao menos um item dela.
