@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FILTROS_PADRAO, filtrar, lerFiltros, paginar } from './filtros.ts';
+import { FILTROS_PADRAO, filtrar, lerFiltros, paginar, subtitulo } from './filtros.ts';
 import type { ItemLista } from './lista.ts';
 
 const item = (solic: string, data: string, extra: Partial<ItemLista> = {}): ItemLista => ({
@@ -45,4 +45,10 @@ test('filtros guardados: conteúdo estragado volta ao padrão', () => {
     assert.deepEqual(lerFiltros(ruim), FILTROS_PADRAO, String(ruim));
   const bom = { busca: 'a', rascunho: 'sem', de: '2026-01-01', ate: '', pagina: 3 };
   assert.deepEqual(lerFiltros(JSON.stringify(bom)), bom);
+});
+
+test('subtítulo conta solicitações, não linhas', () => {
+  assert.equal(subtitulo('Embalagem', [item('1', '30/01/2026'), item('1', '30/01/2026'), item('2', '30/01/2026')]), 'Embalagem · 2 solicitações');
+  assert.equal(subtitulo('Matéria-prima', [item('1', '30/01/2026')]), 'Matéria-prima · 1 solicitação');
+  assert.equal(subtitulo('Embalagem', []), 'Embalagem · 0 solicitações');
 });

@@ -28,6 +28,12 @@ export function paginar<T>(lista: T[], pedida: number) {
   return { visiveis, pagina, paginas, inicio: total ? primeiro + 1 : 0, fim: primeiro + visiveis.length, total };
 }
 
+/** "Embalagem · 2 solicitações": solicitação com dois rascunhos conta uma vez. */
+export function subtitulo(area: string, itens: ItemLista[]) {
+  const n = new Set(itens.map((i) => i.solic)).size;
+  return `${area} · ${n} ${n === 1 ? 'solicitação' : 'solicitações'}`;
+}
+
 /** Lê os filtros guardados no navegador; o que não for válido vira o padrão. */
 export function lerFiltros(guardado: string | null): Filtros {
   let v: Partial<Record<keyof Filtros, unknown>> = {};
